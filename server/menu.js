@@ -49,3 +49,24 @@ export function getMenuData(file = DEFAULT_MENU_FILE) {
   }
   return cache.data;
 }
+
+// В приложении фото блюд ищутся внутри APK, поэтому относительные имена файлов
+// превращаем в абсолютные ссылки: так установленное приложение показывает
+// фотографии новых позиций без пересборки, а на сайте работают те же адреса.
+export function absoluteMenuImages(menu, baseUrl) {
+  const base = String(baseUrl || '').replace(/\/+$/, '');
+  if (!base) return menu;
+
+  const fix = (image) => {
+    if (typeof image !== 'string' || !image) return image;
+    if (/^https?:\/\//i.test(image)) return image;
+    return base + '/' + image.replace(/^\.?\//, '');
+  };
+
+  return {
+    ...menu,
+    products: menu.products.map((product) => (
+      product && product.image ? { ...product, image: fix(product.image) } : product
+    )),
+  };
+}

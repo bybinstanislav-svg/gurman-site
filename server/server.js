@@ -4,7 +4,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
-import { getMenuData } from "./menu.js";
+import { absoluteMenuImages, getMenuData } from "./menu.js";
 import { OrderError, priceOrderItems } from "./orderPricing.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -15,6 +15,9 @@ const STAFF_TOKEN_FILE = path.join(__dirname, "staff-token.txt");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Публичный адрес, по которому сервер раздаёт файлы сайта (фото блюд).
+const IMAGES_BASE = (process.env.GURMAN_IMAGES_BASE || "https://api.гурман-супермаркет.рф").replace(/\/+$/, "");
 
 app.use(cors());
 app.use(express.json());
@@ -272,7 +275,7 @@ app.patch("/api/orders/:id", requireStaff, (req, res) => {
 // после `git pull` на сервере изменения видны сразу, без перезапуска.
 app.get("/api/menu", (req, res) => {
   try {
-    res.json(getMenuData());
+    res.json(absoluteMenuImages(getMenuData(), IMAGES_BASE));
   } catch (err) {
     console.error("Ошибка чтения меню:", err.message);
     res.status(500).json({ error: "Не удалось загрузить меню" });

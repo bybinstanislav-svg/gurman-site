@@ -26,3 +26,17 @@ test("у каждой позиции меню есть id, имя и катег�
     );
   }
 });
+
+import { absoluteMenuImages } from './menu.js';
+
+test('картинки меню отдаются абсолютными ссылками', () => {
+  const menu = absoluteMenuImages(readMenuFile(), 'https://api.example');
+  const popcorn = menu.products.find((p) => p.name === 'Куриный попкорн');
+  assert.equal(popcorn.image, 'https://api.example/chicken-popcorn.webp');
+
+  const external = absoluteMenuImages(
+    { products: [{ name: 'X', image: 'https://cdn.example/x.png' }], addons: [], tv: {} },
+    'https://api.example',
+  );
+  assert.equal(external.products[0].image, 'https://cdn.example/x.png');
+});
