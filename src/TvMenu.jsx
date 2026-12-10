@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { api } from './api';
 
 export default function TvMenu() {
-  const [activeScreen, setActiveScreen] = useState(1);
   const [stoppedNames, setStoppedNames] = useState(() => new Set());
 
   // Стоп-лист с кухни: обновляем раз в 30 секунд
@@ -52,7 +51,9 @@ export default function TvMenu() {
     { name: 'Сэндвич с ветчиной', description: 'Поджаренный тостовый хлеб, ветчина, сыр, листья салата, помидоры, майонез.', variants: [{ label: 'Цена', price: '165 ₽' }], image: 'send-vetshina.jpg', category: 'фастфуд' },
     { name: 'Сэндвич с курицей', description: 'Нежное куриное филе, сыр, свежие овощи и легкий соус в хрустящем хлебе.', variants: [{ label: 'Цена', price: '115 ₽' }], image: 'send-kuriza.jpg', category: 'фастфуд' },
     { name: 'Острые крылышки Баффало (5 шт)', description: 'Куриные крылышки в пикантной острой панировке. Осторожно, очень остро!', variants: [{ label: 'Цена', price: '199 ₽' }], image: 'baffalo.png', category: 'фастфуд' },
-    { name: 'Боксмастер', description: 'Мексиканская лепешка с начинкой из куриных стрипсов, картофельной котлете, овощей, сырный соус и соус ранч, обжаренная в печи.', variants: [{ label: 'Цена', price: '255 ₽' }], image: 'boxmaster.png', category: 'фастфуд' }
+    { name: 'Боксмастер', description: 'Мексиканская лепешка с начинкой из куриных стрипсов, картофельной котлете, овощей, сырный соус и соус ранч, обжаренная в печи.', variants: [{ label: 'Цена', price: '255 ₽' }], image: 'boxmaster.png', category: 'фастфуд' },
+    { name: 'Куриный попкорн', description: 'Хрустящие кусочки куриного филе в панировке. Цена за 100 г.', variants: [{ label: '100 г', price: '95 ₽' }], image: 'chicken-popcorn.webp', category: 'фастфуд' },
+    { name: 'Грибной стартер', description: 'Поджаренная лепёшка с грибами и сырным соусом. Цена за 1 шт.', variants: [{ label: '1 шт', price: '0 ₽' }], image: 'mushroom-starter.webp', category: 'фастфуд' }
   ];
 
   const mangalItems = [
@@ -77,119 +78,59 @@ export default function TvMenu() {
     { name: 'Печень в сетке (свиная/говяжья)', description: 'Нежная печень в жировой сетке, приготовленная на мангале.', variants: [{ label: 'Цена', price: '125 ₽' }], image: 'pechen1.jpg', category: 'мангал' }
   ];
 
-  const chunkArray = (array, size) => {
-    const result = [];
-    for (let i = 0; i < array.length; i += size) {
-      result.push(array.slice(i, i + size));
-    }
-    return result;
+  const priceText = (value) => {
+    const n = Number(String(value).replace(/[^\d.,]/g, '').replace(',', '.'));
+    return n > 0 ? n + ' ₽' : 'уточняется';
   };
 
-  const pizzaChunks = chunkArray(pizzaItems, 12);
-  const fastfoodChunks = chunkArray(fastfoodItems, 12);
-  const mangalChunks = chunkArray(mangalItems, 12);
-  
-  const screen2Items = [...pizzaChunks[1], ...fastfoodChunks[0].slice(0, 8)];
-  const screen3Items = fastfoodChunks[0].slice(8).concat(fastfoodChunks[1]);
-
-  const screens = [
-    { title: 'ПИЦЦА (1)', items: pizzaChunks[0], hasSplit: false },
-    { title: 'ПИЦЦА / ФАСТ ФУД', items: screen2Items, hasSplit: true, splitIndex: 4 },
-    { title: 'ФАСТ ФУД', items: screen3Items, hasSplit: false },
-    { title: 'МАНГАЛ (1)', items: mangalChunks[0], hasSplit: false },
-    { title: 'МАНГАЛ (2)', items: mangalChunks[1], hasSplit: false }
+  const sections = [
+    { title: 'ПИЦЦА', items: pizzaItems },
+    { title: 'ФАСТ ФУД', items: fastfoodItems },
+    { title: 'МАНГАЛ', items: mangalItems },
   ];
 
-  const currentScreen = screens[activeScreen - 1];
-
   return (
-    <div style={{ backgroundColor: '#ffffff', fontFamily: 'Montserrat, sans-serif', width: '100vw', height: '100vh', margin: 0, padding: '15px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'hidden' }}>
-      
-      {/* Шапка с кнопками переключения страниц прямо на экране */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '10px', flexShrink: 0 }}>
-        {[1, 2, 3, 4, 5].map((num) => (
-          <button
-            key={num}
-            onClick={() => setActiveScreen(num)}
-            style={{
-              padding: '8px 16px',
-              fontSize: '1.6vh',
-              fontWeight: 900,
-              cursor: 'pointer',
-              backgroundColor: activeScreen === num ? '#059669' : '#e2e8f0',
-              color: activeScreen === num ? '#ffffff' : '#0f172a',
-              border: 'none',
-              borderRadius: '6px',
-              transition: '0.2s'
-            }}
-          >
-            Экран {num}
-          </button>
-        ))}
+    <div style={{ backgroundColor: '#ffffff', fontFamily: 'Montserrat, sans-serif', width: '100vw', height: '100vh', margin: 0, padding: '10px 14px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexShrink: 0, paddingBottom: '6px', marginBottom: '8px', borderBottom: '3px solid #0f172a' }}>
+        <h1 style={{ fontSize: '2.4vh', fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '2px', textTransform: 'uppercase' }}>ГУРМАН — меню</h1>
+        <span style={{ fontSize: '1.5vh', fontWeight: 700, color: '#64748b' }}>Пицца · Фаст фуд · Мангал</span>
       </div>
-
-      {/* Основной контейнер экрана */}
-      <div style={{ width: '100%', height: 'calc(100% - 50px)', background: '#ffffff', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'hidden' }}>
-        
-        {/* Заголовок текущего экрана */}
-        <div style={{ borderBottom: '4px solid #0f172a', paddingBottom: '8px', marginBottom: '10px', flexShrink: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h1 style={{ fontSize: '2.6vh', fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '2px', textTransform: 'uppercase' }}>
-            {currentScaleTitle(currentScreen.title)}
-          </h1>
-          <span style={{ fontSize: '1.8vh', fontWeight: 700, color: '#64748b' }}>
-            ГУРМАН (Стр. {activeScreen} из 5)
-          </span>
-        </div>
-
-        {/* Сетка блюд */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gridTemplateRows: 'repeat(4, 1fr)', gap: '10px', flexGrow: 1, height: 'calc(100% - 50px)' }}>
-          {currentScreen.items.map((item, i) => {
-            const showSubHeader = currentScreen.hasSplit && i === currentScreen.splitIndex;
-
-            return (
-              <React.Fragment key={i}>
-                {showSubHeader && (
-                  <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', margin: '4px 0' }}>
-                    <div style={{ flexGrow: 1, height: '2px', backgroundColor: '#0f172a' }}></div>
-                    <span style={{ padding: '0 10px', fontSize: '1.8vh', fontWeight: 900, color: '#0f172a', textTransform: 'uppercase', letterSpacing: '2px' }}>Фаст Фуд</span>
-                    <div style={{ flexGrow: 1, height: '2px', backgroundColor: '#0f172a' }}></div>
-                  </div>
-                )}
-
-                <div style={{ background: '#f8fafc', border: `1px solid ${stoppedNames.has(item.name) ? '#ef4444' : '#cbd5e1'}`, borderRadius: '10px', padding: '8px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', boxShadow: '0 4px 10px rgba(0,0,0,0.02)', position: 'relative', filter: stoppedNames.has(item.name) ? 'grayscale(1)' : 'none', opacity: stoppedNames.has(item.name) ? 0.45 : 1 }}>
-
-                  {stoppedNames.has(item.name) && (
-                    <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%) rotate(-8deg)', background: '#ef4444', color: '#fff', fontSize: '1.6vh', fontWeight: 900, padding: '4px 12px', borderRadius: '6px', letterSpacing: '1px', zIndex: 2, whiteSpace: 'nowrap' }}>
-                      НЕТ В НАЛИЧИИ
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px', flexGrow: 1, minHeight: 0 }}>
+        {sections.map((section) => (
+          <div key={section.title} style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '2px solid #0f172a', paddingBottom: '3px', marginBottom: '5px', flexShrink: 0 }}>
+              <h2 style={{ fontSize: '1.9vh', fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '1px' }}>{section.title}</h2>
+              <span style={{ fontSize: '1.2vh', fontWeight: 700, color: '#64748b' }}>{section.items.length} поз.</span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flexGrow: 1, minHeight: 0 }}>
+              {section.items.map((item, index) => {
+                const unavailable = stoppedNames.has(item.name);
+                return (
+                  <div key={index} style={{ flex: '1 1 0', minHeight: 0, display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 6px', border: '1px solid ' + (unavailable ? '#ef4444' : '#cbd5e1'), borderRadius: '8px', background: '#f8fafc', position: 'relative', overflow: 'hidden', filter: unavailable ? 'grayscale(1)' : 'none', opacity: unavailable ? 0.5 : 1 }}>
+                    <div style={{ width: '4vh', height: '4vh', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <img src={item.image} alt={item.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
                     </div>
-                  )}
-
-                  <div style={{ width: '100%', height: '35%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <img src={item.image} alt={item.name} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+                    <div style={{ flexGrow: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: '1.35vh', fontWeight: 900, color: '#0f172a', textTransform: 'uppercase', lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 8px', fontSize: '1.1vh', fontWeight: 600, color: '#334155', lineHeight: 1.2 }}>
+                        {item.variants && item.variants.map((variant, variantIndex) => (
+                          <span key={variantIndex} style={{ whiteSpace: 'nowrap' }}>
+                            {variant.label !== 'Цена' && <span style={{ color: '#64748b' }}>{variant.label}: </span>}
+                            <b style={{ color: '#059669' }}>{priceText(variant.price)}</b>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    {unavailable && (
+                      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(239,68,68,0.15)', color: '#b91c1c', fontSize: '1.1vh', fontWeight: 900, letterSpacing: '1px', zIndex: 2 }}>НЕТ В НАЛИЧИИ</div>
+                    )}
                   </div>
-
-                  <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '2px 0' }}>
-                    <h3 style={{ fontSize: '1.8vh', fontWeight: 900, color: '#0f172a', margin: '0 0 2px 0', textTransform: 'uppercase', textAlign: 'center' }}>{item.name}</h3>
-                    <p style={{ fontSize: '1.2vh', color: '#475569', margin: 0, lineHeight: '1.1', textAlign: 'center', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.description}</p>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', fontSize: '1.4vh', color: '#334155', fontWeight: 600, borderTop: '1px dashed #cbd5e1', paddingTop: '3px' }}>
-                    {item.variants && item.variants.map((v, vIdx) => (
-                      <div key={vIdx}>{v.label !== 'Цена' ? `${v.label}: ` : ''}<b style={{ color: '#059669', fontSize: '1.5vh' }}>{v.price}</b></div>
-                    ))}
-                  </div>
-
-                </div>
-              </React.Fragment>
-            );
-          })}
-        </div>
-
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
-}
-
-function currentScaleTitle(title) {
-  return title;
 }

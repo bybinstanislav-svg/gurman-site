@@ -108,3 +108,11 @@ test("неизвестный доп. ингредиент отклоняется
 test("пустая корзина отклоняется", () => {
   assert.throws(() => priceOrderItems([], MENU), /Корзина пуста/);
 });
+
+test('позиция без цены не принимается в заказ', () => {
+  const menu = { ...MENU, products: [...MENU.products, { id: 3, name: 'Грибной стартер', price: 0, category: 'fastfood' }] };
+  assert.throws(
+    () => priceOrderItems([{ productId: 3, quantity: 1 }], menu),
+    /Цена позиции/,
+  );
+});

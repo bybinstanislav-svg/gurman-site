@@ -72,11 +72,16 @@ export function priceOrderItems(rawItems, menu) {
     const base = resolveBasePrice(product, item);
     const addons = resolveAddons(menu, item.addons);
 
+    const price = Math.round(base.price + addons.price);
+    if (price <= 0) {
+      throw new OrderError('Цена позиции «' + product.name + '» ещё не задана');
+    }
+
     return {
       productId: Number(product.id),
       name: product.name,
       quantity,
-      price: Math.round(base.price + addons.price),
+      price,
       variantLabel: base.variantLabel,
       addons: addons.names,
     };

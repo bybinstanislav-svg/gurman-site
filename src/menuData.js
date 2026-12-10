@@ -12,6 +12,24 @@ const PIZZA_ADDONS = [
 
 // 1. Мок-данные меню (с поддержкой image, badge и variants для всех разделов)
 const MENU_DATA = [
+  {
+    id: 151,
+    name: 'Куриный попкорн',
+    description: 'Хрустящие кусочки куриного филе в золотистой панировке. Цена за 100 г.',
+    price: 95,
+    badge: 'Новинка',
+    image: 'chicken-popcorn.webp',
+    category: 'fastfood'
+  },
+  {
+    id: 152,
+    name: 'Грибной стартер',
+    description: 'Поджаренная лепёшка с грибами и сырным соусом. Цена за 1 шт.',
+    price: 0,
+    badge: null,
+    image: 'mushroom-starter.webp',
+    category: 'fastfood'
+  },
   // --- ПИЦЦА ---
   {
     id: 1,
@@ -1420,6 +1438,8 @@ const TV_DATA = {
   'Аджапсандал (Хоровац)': [{ label: 'Цена', price: 110 }],
   'Печень в сетке (свиная/говяжья)': [{ label: 'Цена', price: 135 }],
   'Ролл Сырный с курицей': [{ label: 'Цена', price: 165 }],
+  'Куриный попкорн': [{ label: '100 г', price: 95 }],
+  'Грибной стартер': [{ label: '1 шт', price: 0 }],
 };
 
 export { PIZZA_ADDONS, MENU_DATA, TV_DATA };

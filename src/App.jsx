@@ -153,8 +153,10 @@ const ProductCard = ({ product, onAddToCart, stopped, addons }) => {
 
   const basePrice = product.variants ? product.variants[selectedVariant].price : product.price;
   const currentPrice = basePrice + selectedAddon.price;
+  const priceUnknown = !(currentPrice > 0);
 
   const handleAdd = () => {
+    if (priceUnknown) return;
     onAddToCart(
       product, 
       product.variants ? selectedVariant : null, 
@@ -219,13 +221,13 @@ const ProductCard = ({ product, onAddToCart, stopped, addons }) => {
         )}
 
         <div className="flex justify-between items-center pt-3 border-t border-gray-100 mt-auto">
-          <span className="text-xl font-extrabold text-gray-900">{currentPrice} ₽</span>
-          {stopped ? (
+          <span className="text-xl font-extrabold text-gray-900">{currentPrice > 0 ? currentPrice + ' ₽' : 'уточняется'}</span>
+          {stopped || priceUnknown ? (
             <button
               disabled
               className="bg-gray-100 text-gray-400 font-semibold px-5 py-2 rounded-xl text-sm cursor-not-allowed"
             >
-              Нет в наличии
+              {stopped ? 'Нет в наличии' : 'Уточняется'}
             </button>
           ) : (
             <button
