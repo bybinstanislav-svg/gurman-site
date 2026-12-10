@@ -82,7 +82,9 @@ export default function TvMenu() {
     // Сэндвичи и крылья
     { name: 'Сэндвич с ветчиной', description: 'Поджаренный тостовый хлеб, ветчина, сыр, листья салата, помидоры, майонез.', variants: [{ label: 'Цена', price: '165 ₽' }], image: '/send-vetshina.jpg' },
     { name: 'Сэндвич с курицей', description: 'Нежное куриное филе, сыр, свежие овощи и легкий соус в хрустящем хлебе.', variants: [{ label: 'Цена', price: '115 ₽' }], image: '/send-kuriza.jpg' },
-    { name: 'Острые крылышки Баффало (5 шт)', description: 'Куриные крылышки в пикантной острой панировке. Осторожно, очень остро!', variants: [{ label: 'Цена', price: '199 ₽' }], image: '/baffalo.png' }
+    { name: 'Острые крылышки Баффало (5 шт)', description: 'Куриные крылышки в пикантной острой панировке. Осторожно, очень остро!', variants: [{ label: 'Цена', price: '199 ₽' }], image: '/baffalo.png' },
+    { name: 'Куриный попкорн', description: 'Хрустящие кусочки куриного филе в панировке. Цена за 100 г.', variants: [{ label: '100 г', price: '95 ₽' }], image: '/chicken-popcorn.webp' },
+    { name: 'Грибной стартер', description: 'Поджаренная лепёшка с грибами и сырным соусом. Цена за 1 шт.', variants: [{ label: '1 шт', price: 'уточняется' }], image: '/mushroom-starter.webp' }
   ];
 
   const mangalItems = [
@@ -118,11 +120,11 @@ export default function TvMenu() {
   }));
 
   // Разбивка вертикального меню ровно на 5 экранов:
-  // пицца — 8 наименований на экран (2 экрана), фастфуд — все 12 позиций на одном экране,
+  // пицца — 8 наименований на экран (2 экрана), фастфуд — все 14 позиций на одном экране,
   // мангал — по 10 на экран (2 экрана). Профиль задаёт ряды на экран и компактность карточек.
   const sectionProfiles = {
     pizza: { rowsPerScreen: 4, nameBox: 22, nameSize: 18, nameMin: 10, descBox: 118, descSize: 13, descMin: 8, priceSize: 15, priceGap: 4, photo: 126, pad: 4, descGap: 0, pricesBelow: true },
-    fastfood: { rowsPerScreen: 6, nameBox: 32, nameSize: 16, nameMin: 9, descBox: 58, descSize: 13, descMin: 8, priceSize: 14, priceGap: 5, photo: 74, pad: 5, descGap: 3 },
+    fastfood: { rowsPerScreen: 7, nameBox: 28, nameSize: 14, nameMin: 8, descBox: 50, descSize: 12, descMin: 7, priceSize: 12, priceGap: 4, photo: 64, pad: 4, descGap: 2 },
     mangal: { rowsPerScreen: 5, nameBox: 30, nameSize: 17, nameMin: 10, descBox: 56, descSize: 12, descMin: 7, priceSize: 14, priceGap: 5, photo: 100, pad: 6, descGap: 4 }
   };
 
@@ -240,7 +242,10 @@ export default function TvMenu() {
   const sectionHeaderH = Math.round(100 * scale);
 
   // Цены в данных вида '535 ₽' — приводим к формату макета '535 руб'
-  const rub = (price) => `${String(price).replace(/\s*₽\s*/, '')} руб`;
+  const rub = (price) => {
+    const text = String(price).replace(/\s*₽\s*/, '');
+    return Number(text) > 0 ? text + ' руб' : 'уточняется';
+  };
 
   const menu = (
     <div style={{ backgroundColor: '#ffffff', fontFamily: 'Montserrat, sans-serif', width: '100%', height: '100%', margin: 0, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', overflow: 'hidden' }}>
