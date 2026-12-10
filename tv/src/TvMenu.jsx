@@ -132,6 +132,7 @@ export default function TvMenu() {
   // СОСТАВ И ПОРЯДОК ПОЗИЦИЙ — из вшитых списков ниже (ровно 5 экранов),
   // с сервера берутся только свежие цены по названию позиции.
   const [serverPrices, setServerPrices] = useState(null);
+  const [serverImages, setServerImages] = useState({});
   useEffect(() => {
     const API = 'https://api.гурман-супермаркет.рф';
     const load = () => {
@@ -141,7 +142,9 @@ export default function TvMenu() {
           if (!data.products || !data.tv) return;
           const tv = data.tv;
           const prices = {};
+          const images = {};
           for (const p of data.products) {
+            images[p.name] = p.image;
             if (tv[p.name]) {
               prices[p.name] = tv[p.name].map((v) => ({ label: v.label, price: (v.price || 0) + ' ₽' }));
             } else if (p.variants) {
@@ -149,6 +152,7 @@ export default function TvMenu() {
             }
           }
           setServerPrices(prices);
+          setServerImages(images);
         })
         .catch(() => {});
     };
@@ -160,7 +164,12 @@ export default function TvMenu() {
   // применяем свежие цены к вшитым спискам (состав не меняется)
   const applyPrices = (items) => items.map((item) => {
     const fresh = serverPrices && serverPrices[item.name];
-    return fresh ? { ...item, variants: fresh } : item;
+    const image = serverImages[item.name];
+    return {
+      ...item,
+      ...(image ? { image } : {}),
+      ...(fresh ? { variants: fresh } : {}),
+    };
   });
 
   const sections = [
