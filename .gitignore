@@ -3,6 +3,7 @@ dist/
 .gradle/
 server/orders.json
 server/stops.json
+server/staff-token.txt
 gurman.zip
 .tmp-price.*
 .ssh-vm/
